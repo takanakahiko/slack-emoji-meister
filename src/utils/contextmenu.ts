@@ -1,5 +1,6 @@
 import type { Browser } from "wxt/browser";
 import { browser } from "wxt/browser";
+import { requestImagePermission } from "@/utils/permission";
 import { addEmojiToWorkspace } from "@/utils/slack";
 import { getWorkspaces } from "@/utils/storage";
 
@@ -36,6 +37,10 @@ const AddEmojiListener = async (
 	if (info.srcUrl === undefined || tab?.id === undefined) {
 		return;
 	}
+	// Firefox の activeTab では background から画像を取得できないため、権限を求める
+	if (import.meta.env.FIREFOX) {
+		await requestImagePermission(info.srcUrl);
+	}
 	const workspace =
 		info.menuItemId.toString() === "addemoji-[new-work-space]"
 			? await getUserInputFromActiveTab(
@@ -43,6 +48,9 @@ const AddEmojiListener = async (
 					browser.i18n.getMessage("promptWorkspaceName"),
 				)
 			: info.menuItemId.toString().replace("addemoji-", "");
+	if (workspace === null) {
+		return;
+	}
 	const emojiName = await getUserInputFromActiveTab(
 		tab.id,
 		browser.i18n.getMessage("promptEmojiName"),

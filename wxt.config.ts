@@ -3,7 +3,7 @@ import { defineConfig } from "wxt";
 export default defineConfig({
 	srcDir: "src",
 	imports: false,
-	manifest: {
+	manifest: ({ browser }) => ({
 		name: "__MSG_appName__",
 		short_name: "__MSG_appShortName__",
 		description: "__MSG_appDescription__",
@@ -25,5 +25,7 @@ export default defineConfig({
 				id: "{9ED01125-62DA-4FEE-96A2-1871C6876A27}",
 			},
 		},
-	},
+		// Firefox の activeTab には画像の取得権限が含まれないため、クリック時に配信元ごとに求める
+		...(browser === "firefox" && { optional_permissions: ["*://*/*"] }),
+	}),
 });
