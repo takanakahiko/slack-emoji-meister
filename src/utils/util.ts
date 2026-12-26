@@ -20,8 +20,8 @@ export const httpPostForm = async (
 	headers: Headers = {},
 ) => {
 	const formData = new FormData();
-	for (const key of Object.keys(data)) {
-		formData.append(key, data[key]);
+	for (const [key, value] of Object.entries(data)) {
+		formData.append(key, value);
 	}
 	return fetch(url, {
 		method: "POST",
@@ -62,12 +62,4 @@ export const notifError = async (message: string) => {
 		browser.runtime.getURL("/icon/128.png"),
 	);
 	console.error(message);
-};
-
-export const isChrome = () => {
-	return process.env.VENDOR === "chrome";
-};
-
-export const isFirefox = () => {
-	return process.env.VENDOR === "firefox";
 };
