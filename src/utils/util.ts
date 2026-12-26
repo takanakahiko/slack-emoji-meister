@@ -35,6 +35,27 @@ export const getBase64Image = async (url: string): Promise<Blob> => {
 	return (await fetch(url)).blob();
 };
 
+// Content-Type を正しく設定していない画像サーバーもあるため、汎用の型は許容する
+const GENERIC_BLOB_TYPES = [
+	"",
+	"application/octet-stream",
+	"binary/octet-stream",
+];
+
+/** 登録対象の画像を取得する。取得に失敗した場合や画像でない場合は例外を投げる */
+export const fetchImage = async (url: string): Promise<Blob> => {
+	const response = await fetch(url);
+	if (!response.ok) {
+		throw new Error(`Failed to fetch image: HTTP ${response.status}`);
+	}
+	const blob = await response.blob();
+	const type = (blob.type.split(";")[0] ?? "").trim().toLowerCase();
+	if (!type.startsWith("image/") && !GENERIC_BLOB_TYPES.includes(type)) {
+		throw new Error(`Not an image: ${blob.type}`);
+	}
+	return blob;
+};
+
 const convertBlobToBase64 = (blob: Blob) => {
 	return new Promise<string>((resolve, reject) => {
 		const reader = new FileReader();
