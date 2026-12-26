@@ -43,6 +43,9 @@ const AddEmojiListener = async (
 					browser.i18n.getMessage("promptWorkspaceName"),
 				)
 			: info.menuItemId.toString().replace("addemoji-", "");
+	if (workspace === null) {
+		return;
+	}
 	const emojiName = await getUserInputFromActiveTab(
 		tab.id,
 		browser.i18n.getMessage("promptEmojiName"),
