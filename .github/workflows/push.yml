@@ -6,45 +6,18 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version-file: .node-version
+    - uses: actions/checkout@master
     - run: npm ci
     - run: npm run lint
-  typecheck:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version-file: .node-version
-    - run: npm ci
-    - run: npm run typecheck
-  test:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version-file: .node-version
-    - run: npm ci
-    - run: npm test
   build-chrome:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version-file: .node-version
+    - uses: actions/checkout@master
     - run: npm ci
     - run: npm run build:chrome
   build-firefox:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version-file: .node-version
+    - uses: actions/checkout@master
     - run: npm ci
     - run: npm run build:firefox

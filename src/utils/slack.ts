@@ -1,30 +1,27 @@
 import { browser } from "wxt/browser";
 import { reloadContextMenu } from "@/utils/contextmenu";
-import { normalizeEmojiName, normalizeWorkspaceName } from "@/utils/normalize";
 import { getWorkspaces, setWorkspaces } from "@/utils/storage";
-import { fetchImage, httpGet, httpPostForm, notif, notifError } from "./util";
+import {
+	getBase64Image,
+	httpGet,
+	httpPostForm,
+	notif,
+	notifError,
+} from "./util";
 
 export const addEmojiToWorkspace = async (
 	imageUrl: string | null,
-	workspaceInput: string | null,
-	emojiInput: string | null,
+	workspaceName: string | null,
+	emojiName: string | null,
 ): Promise<void> => {
-	const workspaceName = normalizeWorkspaceName(workspaceInput ?? "");
-	const emojiName = normalizeEmojiName(emojiInput ?? "");
 	if (!imageUrl || !workspaceName || !emojiName) {
 		await notifError(
-			`imageUrl: ${imageUrl}, workspaceName: ${workspaceInput}, emojiName: ${emojiInput}`,
+			`imageUrl: ${imageUrl}, workspaceName: ${workspaceName}, emojiName: ${emojiName}`,
 		);
 		return;
 	}
 
-	let sessionInfo: SessionInfo | undefined;
-	try {
-		sessionInfo = await getSessionInfo(workspaceName);
-	} catch (e) {
-		await notifError(`${workspaceName}.slack.com: ${e}`);
-		return;
-	}
+	const sessionInfo = await getSessionInfo(workspaceName);
 	if (!sessionInfo) {
 		openLoginForm(workspaceName);
 		return;
@@ -39,7 +36,7 @@ export const addEmojiToWorkspace = async (
 
 	let base64image = new Blob();
 	try {
-		base64image = await fetchImage(imageUrl);
+		base64image = await getBase64Image(imageUrl);
 	} catch (e) {
 		await browser.tabs.create({
 			url: imageUrl,
@@ -52,7 +49,7 @@ export const addEmojiToWorkspace = async (
 	try {
 		const formData = {
 			mode: "data",
-			name: emojiName,
+			name: emojiName.replace(":", ""),
 			image: base64image,
 			token: sessionInfo.api_token,
 		};
@@ -60,14 +57,8 @@ export const addEmojiToWorkspace = async (
 			uploadEmojiApiUrl(sessionInfo),
 			formData,
 		);
-		const result: { ok?: boolean; error?: string } | null = await response
-			.json()
-			.catch(() => null);
-		if (!response.ok || !result?.ok) {
-			const reason = result?.error ?? `HTTP ${response.status}`;
-			await notif(
-				`${browser.i18n.getMessage("registrationFailBody")} (${reason})`,
-			);
+		if (!response.ok || !(await response.json()).ok) {
+			notif(browser.i18n.getMessage("registrationFailBody"));
 			return;
 		}
 	} catch (e) {
