@@ -12,12 +12,16 @@
 		"zip:chrome": "wxt zip",
 		"zip:firefox": "wxt zip -b firefox",
 		"postinstall": "wxt prepare",
-		"lint": "biome check --write ./src"
+		"lint": "biome check ./src",
+		"lint:fix": "biome check --write ./src",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
 		"sass-embedded": "^1.109.0",
 		"typescript": "^7.1.2",
+		"vitest": "^5.1.2",
 		"wxt": "^0.21.5"
 	},
 	"overrides": {
